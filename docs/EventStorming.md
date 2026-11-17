@@ -1,3 +1,7 @@
+---
+layout: default
+---
+
 # Проектирование KVITOK методом EventStorming
 
 ## Цель и границы
