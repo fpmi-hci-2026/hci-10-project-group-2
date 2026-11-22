@@ -1,0 +1,20 @@
+@startuml
+participant Client
+participant API
+participant Carrier
+participant DB
+participant Provider
+Client -> API: Подтвердить возврат
+API -> Carrier: Проверить условия
+Carrier -> API: Одобрение или отказ
+API -> DB: Сохранить решение
+API -> Carrier: Аннулировать при одобрении
+Carrier -> API: Подтвердить аннулирование
+API -> Provider: Возврат при разрешённом переходе
+Provider -> API: Результат
+API -> DB: Зафиксировать проверенный результат
+note over API
+Внешние изменяющие вызовы выполняются только
+при разрешённом состоянии; ошибки не означают успех.
+end note
+@enduml

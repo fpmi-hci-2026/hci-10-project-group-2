@@ -1,0 +1,28 @@
+@startuml
+component "HTTP-контроллеры" as HTTP
+component "Контроль доступа" as Auth
+component "Расписание" as Catalog
+component "Заказы и резервы" as Orders
+component "Платежи и возвраты" as Payments
+component "Билеты и допуск" as Tickets
+component "Фоновые задачи и уведомления" as Jobs
+component "Адаптеры" as Adapters
+component "Доступ к данным" as Repos
+database PostgreSQL as DB
+HTTP --> Auth
+HTTP --> Catalog
+HTTP --> Orders
+HTTP --> Payments
+HTTP --> Tickets
+Orders --> Adapters
+Payments --> Adapters
+Tickets --> Adapters
+Jobs --> Adapters
+Orders --> Repos
+Payments --> Repos
+Tickets --> Repos
+Catalog --> Repos
+Jobs --> Repos
+Repos --> DB
+Payments --> Tickets : запуск после проверенного результата
+@enduml

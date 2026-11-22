@@ -1,0 +1,16 @@
+@startuml
+participant Client
+participant API
+participant DB
+participant Carrier
+Client -> API: Подтвердить оформление
+API -> DB: Создать заказ
+API -> Carrier: Зарезервировать место
+Carrier -> API: Подтверждение / отказ / неизвестно
+API -> DB: Сохранить состояние
+API -> Client: Заказ и резерв
+note over API
+Внешние изменяющие вызовы выполняются только
+при разрешённом состоянии; ошибки не означают успех.
+end note
+@enduml

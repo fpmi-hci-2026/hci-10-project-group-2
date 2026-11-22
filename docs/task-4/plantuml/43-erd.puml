@@ -1,0 +1,61 @@
+@startuml
+entity Trip {
+* tripId : UUID <<PK>>
+ departure : timestamp
+}
+entity Seat {
+* seatId : UUID <<PK>>
+* tripId : UUID <<FK>>
+ label : text
+}
+entity Order {
+* orderId : UUID <<PK>>
+* tripId : UUID <<FK>>
+ amount : decimal
+ currency : text
+ status : text
+}
+entity Reservation {
+* reservationId : UUID <<PK>>
+* orderId : UUID <<FK>>
+* seatId : UUID <<FK>>
+ expiresAt : timestamp
+ status : text
+}
+entity Payment {
+* paymentId : UUID <<PK>>
+* orderId : UUID <<FK>>
+ providerOperationId : text
+ status : text
+}
+entity Ticket {
+* ticketId : UUID <<PK>>
+* orderId : UUID <<FK>>
+ status : text
+}
+entity Refund {
+* refundId : UUID <<PK>>
+* ticketId : UUID <<FK>>
+ decision : text
+ cancellationStatus : text
+ moneyStatus : text
+}
+entity Admission {
+* admissionId : UUID <<PK>>
+* ticketId : UUID <<FK, UNIQUE>>
+ registeredAt : timestamp
+}
+Trip ||--o{ Seat
+Trip ||--o{ Order
+Order ||--o| Reservation
+Seat ||--o{ Reservation
+Order ||--o{ Payment
+Order ||--o| Ticket
+Ticket ||--o{ Refund
+Ticket ||--o| Admission
+note bottom of Reservation
+Исторические резервы допустимы.
+Несовместимые активные закрепления места запрещены.
+Реализация ограничения зависит от интеграции.
+end note
+@enduml

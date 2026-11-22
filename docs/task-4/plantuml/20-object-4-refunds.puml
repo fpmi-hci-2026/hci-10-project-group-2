@@ -1,0 +1,13 @@
+@startuml
+object "ticketrefExample : TicketRef" as O0 {
+  ticketId = "example-0"
+}
+object "refundExample : Refund" as O1 {
+  refundId = "example-1"
+}
+object "refundattemptExample : RefundAttempt" as O2 {
+  attemptId = "example-2"
+}
+O0 -- O1
+O1 -- O2
+@enduml

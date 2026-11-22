@@ -1,0 +1,18 @@
+@startuml
+class TicketRef {
+ticketId
+}
+class Refund {
+refundId
+amount
+decision
+moneyStatus
+}
+class RefundAttempt {
+attemptId
+providerOperationId
+status
+}
+TicketRef "1" -- "0..*" Refund
+Refund "1" -- "0..*" RefundAttempt
+@enduml
