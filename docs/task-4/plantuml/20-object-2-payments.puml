@@ -1,0 +1,13 @@
+@startuml
+object "orderrefExample : OrderRef" as O0 {
+  orderId = "example-0"
+}
+object "paymentExample : Payment" as O1 {
+  paymentId = "example-1"
+}
+object "paymentresultExample : PaymentResult" as O2 {
+  resultId = "example-2"
+}
+O0 -- O1
+O1 -- O2
+@enduml

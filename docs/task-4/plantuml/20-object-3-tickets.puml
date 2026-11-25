@@ -1,0 +1,13 @@
+@startuml
+object "ticketExample : Ticket" as O0 {
+  ticketId = "example-0"
+}
+object "admissionExample : Admission" as O1 {
+  admissionId = "example-1"
+}
+object "localticketExample : LocalTicket" as O2 {
+  ticketId = "example-2"
+}
+O0 -- O1
+O1 -- O2
+@enduml

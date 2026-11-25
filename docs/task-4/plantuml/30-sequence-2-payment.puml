@@ -1,0 +1,21 @@
+@startuml
+participant Client
+participant API
+participant DB
+participant Provider
+participant Carrier
+Client -> API: Начать оплату
+API -> DB: Проверить резерв; создать попытку
+API -> Provider: Инициировать оплату
+Provider -> API: Внешний результат
+API -> Provider: Проверить результат по протоколу
+API -> DB: Дедупликация и фиксация
+API -> Carrier: Выпустить при выполнении условий
+Carrier -> API: Результат выпуска
+API -> DB: Сохранить отдельные состояния
+API -> Client: Билет или оформление
+note over API
+Внешние изменяющие вызовы выполняются только
+при разрешённом состоянии; ошибки не означают успех.
+end note
+@enduml

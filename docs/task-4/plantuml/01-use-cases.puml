@@ -1,0 +1,31 @@
+@startuml
+left to right direction
+actor "Пассажир" as P
+actor "Контролёр" as C
+actor "Администратор" as A
+actor "Поддержка" as S
+actor "Платёжный сервис" as Pay
+rectangle KVITOK {
+usecase "Оформить заказ
+UC-01" as U1
+usecase "Оплатить и получить билет
+UC-02" as U2
+usecase "Показать билет офлайн
+UC-03" as U3
+usecase "Запросить возврат
+UC-04" as U4
+usecase "Проверить и зарегистрировать допуск
+UC-05" as U5
+usecase "Изменить рейс" as U6
+usecase "Разобрать проблемный заказ" as U7
+}
+P --> U1
+P --> U2
+P --> U3
+P --> U4
+C --> U5
+A --> U6
+S --> U7
+Pay --> U2
+Pay --> U4
+@enduml

@@ -1,0 +1,14 @@
+@startuml
+participant Inspector
+participant API
+participant DB
+Inspector -> API: QR и рейс
+API -> DB: Проверить права и билет
+API -> DB: Условно зарегистрировать первый допуск
+DB -> API: Успех или конфликт
+API -> Inspector: Допуск или причина отказа
+note over API
+Внешние изменяющие вызовы выполняются только
+при разрешённом состоянии; ошибки не означают успех.
+end note
+@enduml

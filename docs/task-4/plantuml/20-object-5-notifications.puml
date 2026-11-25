@@ -1,0 +1,13 @@
+@startuml
+object "tripchangeExample : TripChange" as O0 {
+  changeId = "example-0"
+}
+object "notificationExample : Notification" as O1 {
+  notificationId = "example-1"
+}
+object "deliveryattemptExample : DeliveryAttempt" as O2 {
+  attemptId = "example-2"
+}
+O0 -- O1
+O1 -- O2
+@enduml

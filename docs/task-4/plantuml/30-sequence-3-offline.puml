@@ -1,0 +1,9 @@
+@startuml
+participant Passenger
+participant Mobile
+participant LocalStore
+Passenger -> Mobile: Открыть билет без сети
+Mobile -> LocalStore: Прочитать сохранённый билет
+LocalStore -> Mobile: QR и lastSyncAt
+Mobile -> Passenger: Копия и предупреждение
+@enduml

@@ -1,0 +1,17 @@
+@startuml
+class TripChange {
+changeId
+tripId
+}
+class Notification {
+notificationId
+channel
+status
+}
+class DeliveryAttempt {
+attemptId
+status
+}
+TripChange "1" -- "0..*" Notification
+Notification "1" -- "0..*" DeliveryAttempt
+@enduml

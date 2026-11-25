@@ -1,0 +1,16 @@
+@startuml
+class OrderRef {
+orderId
+}
+class Payment {
+paymentId
+providerOperationId
+status
+}
+class PaymentResult {
+resultId
+verifiedAt
+}
+OrderRef "1" -- "0..*" Payment
+Payment "1" -- "0..*" PaymentResult
+@enduml

@@ -1,0 +1,13 @@
+@startuml
+object "tripExample : Trip" as O0 {
+  tripId = "example-0"
+}
+object "orderExample : Order" as O1 {
+  orderId = "example-1"
+}
+object "reservationExample : Reservation" as O2 {
+  reservationId = "example-2"
+}
+O0 -- O1
+O1 -- O2
+@enduml

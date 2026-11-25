@@ -1,0 +1,26 @@
+@startuml
+node "Устройство пассажира" {
+artifact "Flutter-клиент" as Mobile
+database "Локальная копия билета" as Local
+}
+node "Браузер" {
+artifact "React: пассажир / служебный интерфейс" as Web
+}
+node "Сервер приложения" {
+artifact "FastAPI: модульный монолит
+и фоновые задачи" as API
+}
+node "Сервер данных" {
+database PostgreSQL as DB
+}
+cloud "Перевозчик" as Carrier
+cloud "Платёжный сервис" as Pay
+cloud "Уведомления" as Notify
+Mobile --> Local
+Mobile --> API : HTTPS / JSON
+Web --> API : HTTPS / JSON
+API --> DB : SQL / защищённое соединение
+API --> Carrier : API провайдера
+API --> Pay : API провайдера
+API --> Notify : API провайдера
+@enduml

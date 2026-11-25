@@ -1,0 +1,17 @@
+@startuml
+class Ticket {
+ticketId
+status
+qrPayload
+}
+class Admission {
+admissionId
+registeredAt
+}
+class LocalTicket {
+ticketId
+lastSyncAt
+}
+Ticket "1" -- "0..1" Admission
+Ticket "1" -- "0..*" LocalTicket
+@enduml

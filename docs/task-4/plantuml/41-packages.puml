@@ -1,0 +1,26 @@
+@startuml
+package api
+package access
+package catalog
+package sales
+package billing
+package ticketing
+package notifications
+package integrations
+package persistence
+api --> access
+api --> catalog
+api --> sales
+api --> billing
+api --> ticketing
+billing --> ticketing
+sales --> integrations
+billing --> integrations
+ticketing --> integrations
+notifications --> integrations
+sales --> persistence
+billing --> persistence
+ticketing --> persistence
+catalog --> persistence
+notifications --> persistence
+@enduml
