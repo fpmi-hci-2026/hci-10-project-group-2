@@ -1,0 +1,1113 @@
+openapi: 3.0.0
+info:
+  title: KVITOK API
+  version: 1.0.0
+  description: API мобильного и веб-приложения для поиска, покупки и хранения электронных автобусных билетов.
+tags:
+- name: auth
+  description: Регистрация и вход
+- name: trips
+  description: Рейсы и места
+- name: orders
+  description: Заказы и оплата
+- name: tickets
+  description: Билеты и возвраты
+- name: cards
+  description: Банковские карты
+- name: settings
+  description: Настройки
+- name: notifications
+  description: Уведомления
+- name: admin
+  description: Администратор
+- name: support
+  description: Поддержка
+- name: controller
+  description: Контролёр
+paths:
+  /registration:
+    post:
+      tags:
+      - auth
+      summary: Регистрация пользователя
+      description: Создаёт учётную запись пассажира.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistrationRequest'
+            example:
+              email: passenger@example.com
+              password: StrongPass123
+              fullName: Иван Иванов
+              phone: '+375291112233'
+      responses:
+        '201':
+          description: Пользователь зарегистрирован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Пользователь с таким e-mail уже существует
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500': &id001
+          $ref: '#/components/responses/ServerError'
+  /login:
+    post:
+      tags:
+      - auth
+      summary: Вход в систему
+      description: Проверяет учётные данные и выдаёт JWT-токен.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              email: passenger@example.com
+              password: StrongPass123
+      responses:
+        '200':
+          description: Успешный вход
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+              example:
+                accessToken: eyJhbGciOi...
+                tokenType: Bearer
+                expiresIn: 3600
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Неверный e-mail или пароль
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500': *id001
+  /trips:
+    get:
+      tags:
+      - trips
+      summary: Поиск рейсов
+      description: Возвращает рейсы по направлению и дате. Для гостей и пассажиров.
+      parameters:
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+        description: Пункт отправления
+        example: Минск
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+        description: Пункт назначения
+        example: Гродно
+      - name: date
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+        description: Дата поездки
+      - name: sort
+        in: query
+        schema:
+          type: string
+          enum:
+          - departure
+          - price
+          default: departure
+        description: Сортировка
+      - name: maxPrice
+        in: query
+        schema:
+          type: number
+        description: Максимальная цена
+      - name: carrier
+        in: query
+        schema:
+          type: string
+        description: Перевозчик
+      responses:
+        '200':
+          description: Список рейсов; пустой список означает, что рейсы не найдены
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Trip'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500': *id001
+    post:
+      tags:
+      - admin
+      summary: Добавить рейс
+      security: &id002
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TripWrite'
+            example:
+              fromStationId: 1
+              toStationId: 5
+              departureTime: '2026-12-05T08:30:00Z'
+              arrivalTime: '2026-12-05T12:45:00Z'
+              price: 25.5
+              carrier: Автопарк №1
+              busId: 3
+      responses:
+        '201':
+          description: Рейс создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Trip'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500': *id001
+  /trips/{id}:
+    get:
+      tags:
+      - trips
+      summary: Детали рейса
+      parameters:
+      - &id003
+        name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: Идентификатор
+      responses:
+        '200':
+          description: Данные рейса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Trip'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500': *id001
+    put:
+      tags:
+      - admin
+      summary: Изменить рейс
+      security: *id002
+      parameters:
+      - *id003
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TripWrite'
+      responses:
+        '200':
+          description: Рейс изменён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Trip'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500': *id001
+  /trips/{id}/seats:
+    get:
+      tags:
+      - trips
+      summary: Схема мест рейса
+      parameters:
+      - *id003
+      responses:
+        '200':
+          description: Места и их состояние
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Seat'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500': *id001
+  /trips/{id}/seats/{seatId}:
+    put:
+      tags:
+      - admin
+      summary: Изменить состояние места
+      security: *id002
+      parameters:
+      - *id003
+      - name: seatId
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SeatUpdate'
+            example:
+              status: blocked
+      responses:
+        '200':
+          description: Место обновлено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Seat'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 'Место нельзя изменить: оно уже связано с оплаченным заказом'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500': *id001
+  /trips/{id}/pricing:
+    put:
+      tags:
+      - admin
+      summary: Изменить цену рейса
+      security: *id002
+      parameters:
+      - *id003
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PricingUpdate'
+            example:
+              price: 27.0
+              currency: BYN
+      responses:
+        '200':
+          description: Цена обновлена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Trip'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500': *id001
+  /orders:
+    post:
+      tags:
+      - orders
+      summary: Создать заказ и забронировать место
+      security: *id002
+      description: Бронирует одно свободное место. Для пассажира.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreate'
+            example:
+              tripId: 12
+              seatId: 7
+              passenger:
+                fullName: Иван Иванов
+      responses:
+        '201':
+          description: Заказ создан, место забронировано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Выбранное место уже занято
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: SEAT_TAKEN
+                message: Выбранное место уже занято
+        '500': *id001
+    get:
+      tags:
+      - support
+      summary: Найти заказы
+      security: *id002
+      parameters:
+      - name: query
+        in: query
+        required: true
+        schema:
+          type: string
+        description: Номер заказа, e-mail или телефон
+      responses:
+        '200':
+          description: Найденные заказы
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500': *id001
+  /orders/{id}:
+    get:
+      tags:
+      - orders
+      summary: Просмотреть заказ
+      security: *id002
+      parameters:
+      - *id003
+      responses:
+        '200':
+          description: Данные заказа
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500': *id001
+  /orders/{id}/payment:
+    post:
+      tags:
+      - orders
+      summary: Оплатить заказ
+      security: *id002
+      parameters:
+      - *id003
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentRequest'
+            example:
+              cardId: 4
+      responses:
+        '200':
+          description: Оплата прошла, билет выпущен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          description: Платёж отклонён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: PAYMENT_DECLINED
+                message: Недостаточно средств
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Заказ уже оплачен или его срок истёк
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500': *id001
+  /tickets:
+    get:
+      tags:
+      - tickets
+      summary: Мои билеты
+      security: *id002
+      parameters:
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - active
+          - used
+          - refunded
+      responses:
+        '200':
+          description: Список билетов
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ticket'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500': *id001
+  /tickets/{id}:
+    get:
+      tags:
+      - tickets
+      summary: Билет с QR-кодом
+      security: *id002
+      parameters:
+      - *id003
+      responses:
+        '200':
+          description: Билет
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500': *id001
+  /tickets/{id}/refund:
+    get:
+      tags:
+      - tickets
+      summary: Рассчитать сумму возврата
+      security: *id002
+      parameters:
+      - *id003
+      responses:
+        '200':
+          description: Расчёт возврата
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefundQuote'
+              example:
+                ticketId: 31
+                refundAmount: 31.0
+                fee: 3.0
+                currency: BYN
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Возврат недоступен для этого билета
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: REFUND_NOT_ALLOWED
+                message: До отправления менее 24 часов
+        '500': *id001
+    post:
+      tags:
+      - tickets
+      summary: Оформить возврат
+      security: *id002
+      parameters:
+      - *id003
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundRequest'
+            example:
+              confirm: true
+      responses:
+        '201':
+          description: Возврат оформлен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Возврат недоступен для этого билета
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500': *id001
+  /tickets/validate:
+    post:
+      tags:
+      - controller
+      summary: Проверить QR-билет при посадке
+      security: *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketValidationRequest'
+            example:
+              qrPayload: KVITOK-T-31-8f2c
+      responses:
+        '200':
+          description: Результат проверки
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationResult'
+              example:
+                valid: true
+                ticketId: 31
+                status: active
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: Билет не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500': *id001
+  /users/me/cards:
+    get:
+      tags:
+      - cards
+      summary: Мои карты
+      security: *id002
+      responses:
+        '200':
+          description: Сохранённые карты
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Card'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500': *id001
+    post:
+      tags:
+      - cards
+      summary: Добавить карту
+      security: *id002
+      description: Принимает токен платёжного провайдера. Номер карты и CVV на сервер не передаются.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardCreate'
+            example:
+              paymentToken: tok_test_123
+      responses:
+        '201':
+          description: Карта добавлена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Card'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500': *id001
+  /users/me/cards/{id}:
+    delete:
+      tags:
+      - cards
+      summary: Удалить карту
+      security: *id002
+      parameters:
+      - *id003
+      responses:
+        '204':
+          description: Карта удалена
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500': *id001
+  /users/me/settings:
+    get:
+      tags:
+      - settings
+      summary: Настройки пользователя
+      security: *id002
+      responses:
+        '200':
+          description: Настройки
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500': *id001
+    put:
+      tags:
+      - settings
+      summary: Изменить язык и тему
+      security: *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Settings'
+            example:
+              language: ru
+              theme: dark
+      responses:
+        '200':
+          description: Настройки сохранены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500': *id001
+  /notifications:
+    get:
+      tags:
+      - notifications
+      summary: Уведомления о поездках
+      security: *id002
+      responses:
+        '200':
+          description: Список уведомлений
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Notification'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500': *id001
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      required:
+      - code
+      - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+    RegistrationRequest:
+      type: object
+      required:
+      - email
+      - password
+      - fullName
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        fullName:
+          type: string
+        phone:
+          type: string
+    LoginRequest:
+      type: object
+      required:
+      - email
+      - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    TokenResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        tokenType:
+          type: string
+        expiresIn:
+          type: integer
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        fullName:
+          type: string
+        role:
+          type: string
+          enum:
+          - passenger
+          - admin
+          - support
+          - controller
+    Trip:
+      type: object
+      properties:
+        id:
+          type: integer
+        from:
+          type: string
+        to:
+          type: string
+        departureTime:
+          type: string
+          format: date-time
+        arrivalTime:
+          type: string
+          format: date-time
+        price:
+          type: number
+        carrier:
+          type: string
+        freeSeats:
+          type: integer
+        status:
+          type: string
+          enum:
+          - scheduled
+          - cancelled
+      example:
+        id: 12
+        from: Минск
+        to: Гродно
+        departureTime: '2026-12-05T08:30:00Z'
+        arrivalTime: '2026-12-05T12:45:00Z'
+        price: 25.5
+        carrier: Автопарк №1
+        freeSeats: 12
+        status: scheduled
+    TripWrite:
+      type: object
+      required:
+      - fromStationId
+      - toStationId
+      - departureTime
+      - arrivalTime
+      - price
+      - busId
+      properties:
+        fromStationId:
+          type: integer
+        toStationId:
+          type: integer
+        departureTime:
+          type: string
+          format: date-time
+        arrivalTime:
+          type: string
+          format: date-time
+        price:
+          type: number
+        carrier:
+          type: string
+        busId:
+          type: integer
+    Seat:
+      type: object
+      properties:
+        id:
+          type: integer
+        number:
+          type: string
+        status:
+          type: string
+          enum:
+          - free
+          - occupied
+          - blocked
+    SeatUpdate:
+      type: object
+      required:
+      - status
+      properties:
+        status:
+          type: string
+          enum:
+          - free
+          - blocked
+    PricingUpdate:
+      type: object
+      required:
+      - price
+      properties:
+        price:
+          type: number
+          minimum: 0
+        currency:
+          type: string
+          default: BYN
+    OrderCreate:
+      type: object
+      required:
+      - tripId
+      - seatId
+      - passenger
+      properties:
+        tripId:
+          type: integer
+        seatId:
+          type: integer
+        passenger:
+          type: object
+          required:
+          - fullName
+          properties:
+            fullName:
+              type: string
+    Order:
+      type: object
+      properties:
+        id:
+          type: integer
+        tripId:
+          type: integer
+        seatId:
+          type: integer
+        totalAmount:
+          type: number
+        currency:
+          type: string
+        status:
+          type: string
+          enum:
+          - pending_payment
+          - paid
+          - expired
+          - cancelled
+        expiresAt:
+          type: string
+          format: date-time
+    PaymentRequest:
+      type: object
+      required:
+      - cardId
+      properties:
+        cardId:
+          type: integer
+    Ticket:
+      type: object
+      properties:
+        id:
+          type: integer
+        orderId:
+          type: integer
+        route:
+          type: string
+        departureTime:
+          type: string
+          format: date-time
+        seat:
+          type: string
+        qrPayload:
+          type: string
+        status:
+          type: string
+          enum:
+          - active
+          - used
+          - refunded
+    RefundQuote:
+      type: object
+      properties:
+        ticketId:
+          type: integer
+        refundAmount:
+          type: number
+        fee:
+          type: number
+        currency:
+          type: string
+    RefundRequest:
+      type: object
+      required:
+      - confirm
+      properties:
+        confirm:
+          type: boolean
+    Refund:
+      type: object
+      properties:
+        id:
+          type: integer
+        ticketId:
+          type: integer
+        amount:
+          type: number
+        status:
+          type: string
+          enum:
+          - pending
+          - completed
+          - failed
+    TicketValidationRequest:
+      type: object
+      required:
+      - qrPayload
+      properties:
+        qrPayload:
+          type: string
+    ValidationResult:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        ticketId:
+          type: integer
+        status:
+          type: string
+        reason:
+          type: string
+    Card:
+      type: object
+      properties:
+        id:
+          type: integer
+        brand:
+          type: string
+        last4:
+          type: string
+        expiry:
+          type: string
+    CardCreate:
+      type: object
+      required:
+      - paymentToken
+      properties:
+        paymentToken:
+          type: string
+    Settings:
+      type: object
+      required:
+      - language
+      - theme
+      properties:
+        language:
+          type: string
+          enum:
+          - be
+          - ru
+          - en
+        theme:
+          type: string
+          enum:
+          - light
+          - dark
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        text:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+  responses:
+    BadRequest:
+      description: Некорректные данные запроса
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Требуется вход в систему
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Недостаточно прав
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Ресурс не найден
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ServerError:
+      description: Внутренняя ошибка сервера
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
