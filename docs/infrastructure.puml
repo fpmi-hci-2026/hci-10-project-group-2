@@ -1,0 +1,27 @@
+@startuml
+title KVITOK - Docker-инфраструктура
+actor Dev
+node "GitHub" {
+  component "backend repo" as BR
+  component "frontend repo" as FR
+  component "mobile repo" as MR
+  component "GitHub Actions" as GA
+}
+cloud "SonarCloud" as SC
+cloud "Render" as RN
+node "docker-compose (local)" {
+  component "backend (FastAPI)" as API
+  component "web (Next.js)" as WEB
+  database "PostgreSQL" as DB
+  component "mcp-server" as MCP
+  component "SonarQube (local)" as SQ
+}
+Dev --> BR : push
+BR --> GA
+GA --> SC : analysis
+GA --> RN : deploy hook
+WEB --> API : REST
+API --> DB
+MCP --> API : tools
+Dev --> WEB
+@enduml

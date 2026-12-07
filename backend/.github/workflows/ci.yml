@@ -1,0 +1,35 @@
+name: CI/CD
+on:
+  push: {branches: [development, production]}
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - run: pytest --cov=. --cov-report=xml
+      - name: Generate OpenAPI (Swagger) file
+        run: python -c "import json; from main import app; json.dump(app.openapi(), open('openapi.json','w'), ensure_ascii=False, indent=2)"
+      - uses: actions/upload-artifact@v4
+        with: {name: openapi, path: openapi.json}
+      - uses: SonarSource/sonarqube-scan-action@v5
+        env: {SONAR_TOKEN: "${{ secrets.SONAR_TOKEN }}"}
+      - uses: SonarSource/sonarqube-quality-gate-action@v1
+        timeout-minutes: 5
+        env: {SONAR_TOKEN: "${{ secrets.SONAR_TOKEN }}"}
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t kvitok-backend .
+  deploy:
+    needs: docker
+    if: github.ref == 'refs/heads/production'
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
